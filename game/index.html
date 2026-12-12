@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Archive — a roguelike deckbuilder</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <!-- layered backdrop: burning archive -->
+  <div id="backdrop" aria-hidden="true">
+    <div class="sky"></div>
+    <div class="moon"></div>
+    <svg class="tower" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3a2b4d"/><stop offset="1" stop-color="#191024"/>
+        </linearGradient>
+        <linearGradient id="fireglow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffb347" stop-opacity="0"/>
+          <stop offset="1" stop-color="#ff6a00" stop-opacity=".55"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="560" width="1280" height="240" fill="url(#fireglow)"/>
+      <g fill="url(#stone)">
+        <path d="M60 800 V430 l40-26 v-44 l26 20 26-20 v44 l40 26 V800 Z"/>
+        <path d="M1040 800 V400 l46-30 v-52 l30 24 30-24 v52 l46 30 V800 Z"/>
+        <path d="M470 800 V300 l60-40 V190 l34 26 34-26 v70 l60 40 V800 Z" opacity=".85"/>
+        <path d="M0 800 V640 h1280 v160 Z" opacity=".55"/>
+      </g>
+      <g fill="#ffc46b">
+        <rect x="118" y="470" width="16" height="26" rx="8"/><rect x="118" y="540" width="16" height="26" rx="8" opacity=".7"/>
+        <rect x="1106" y="440" width="18" height="30" rx="9"/><rect x="1106" y="520" width="18" height="30" rx="9" opacity=".65"/>
+        <rect x="548" y="360" width="16" height="28" rx="8" opacity=".8"/><rect x="548" y="450" width="16" height="28" rx="8" opacity=".5"/>
+        <rect x="250" y="690" width="14" height="22" rx="7" opacity=".6"/><rect x="960" y="700" width="14" height="22" rx="7" opacity=".6"/>
+      </g>
+      <g fill="#ff8c3b" opacity=".85">
+        <path d="M564 150 q14-34 4-58 q30 22 24 58 q-4 24-28 24 q-22 0-24-24 q-1-20 24 0Z"/>
+        <path d="M1140 300 q10-26 2-44 q24 18 18 44 q-4 18-22 18 q-17 0-18-18 q0-14 20 0Z"/>
+        <path d="M140 352 q9-22 2-38 q20 15 15 38 q-3 15-18 15 q-14 0-15-15 q0-12 16 0Z"/>
+      </g>
+    </svg>
+    <div id="embers"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- top bar -->
+  <header id="topbar">
+    <div class="brand"><span class="brand-mark">✦</span> EMBERFALL ARCHIVE</div>
+    <div id="runstats"></div>
+    <div class="topbtns">
+      <button id="btn-deck" title="View deck (D)">🂡 Deck <b id="deck-count">10</b></button>
+      <button id="btn-help" title="Help">? Help</button>
+      <button id="btn-mute" title="Mute (M)">♪ Sound</button>
+    </div>
+  </header>
+  <div id="relicbar"></div>
+
+  <!-- title -->
+  <section id="screen-title" class="screen">
+    <div class="title-card">
+      <div class="title-kicker">THE GRAND ARCHIVE IS BURNING</div>
+      <h1>Emberfall<br><span>Archive</span></h1>
+      <p class="title-sub">You are the last librarian. Climb 15 floors of living
+      bestiary pages, draft spells from burning books, and face the
+      <b>Archivist of Ash</b> before the tower — and your deck — turns to cinder.</p>
+      <div class="title-feats">
+        <span>🃏 30 draftable spells</span><span>🗺 Branching tower map</span>
+        <span>👁 Enemy intents telegraphed</span><span>💎 Relics &amp; potions</span>
+      </div>
+      <button id="btn-start" class="bigbtn">▶ &nbsp;Begin the climb</button>
+      <div class="title-seed" id="title-seed"></div>
+      <p class="title-keys">Mouse, or keys <kbd>1</kbd>–<kbd>9</kbd> cards · <kbd>E</kbd> end turn · <kbd>D</kbd> deck · <kbd>Esc</kbd> cancel</p>
+    </div>
+  </section>
+
+  <!-- map -->
+  <section id="screen-map" class="screen hidden">
+    <div class="panel-head">
+      <h2 id="map-title">The Burning Tower</h2>
+      <p id="map-sub">Choose a connected room. The Archivist waits at the summit.</p>
+    </div>
+    <div id="mapwrap">
+      <svg id="mapedges" viewBox="0 0 920 606"></svg>
+      <div id="mapnodes"></div>
+      <div class="map-legend">
+        <span>⚔ Battle</span><span>☠ Elite</span><span>🔥 Rest</span>
+        <span>🪙 Shop</span><span>❓ Event</span><span>👑 Boss</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- battle -->
+  <section id="screen-battle" class="screen hidden">
+    <div id="battle-banner" class="hidden"></div>
+    <div id="arena">
+      <div id="hero-zone"></div>
+      <div id="enemy-zone"></div>
+    </div>
+    <div id="battle-log"></div>
+    <div id="handzone">
+      <div id="pile-draw" class="pile" title="Draw pile"></div>
+      <div id="energy-orb" title="Energy"></div>
+      <div id="hand"></div>
+      <div id="pile-discard" class="pile" title="Discard pile"></div>
+      <button id="btn-endturn">End Turn<br><small>E / Space</small></button>
+    </div>
+    <div id="potions"></div>
+  </section>
+
+  <!-- reward / shop / rest / event / end share a panel -->
+  <section id="screen-panel" class="screen hidden">
+    <div id="panel-box"></div>
+  </section>
+
+  <!-- overlays -->
+  <div id="overlay" class="hidden"><div id="overlay-box"></div></div>
+  <div id="toast" class="hidden"></div>
+  <div id="floaters"></div>
+</div>
+<script src="src/data.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
